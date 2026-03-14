@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zest — Bar Cocktails</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ═══════════════ LOGIN / REGISTER SCREEN ═══════════════ -->
+    <div id="screen-login">
+        <div class="login-box">
+            <div class="login-brand">
+                <span class="logo-big">Zest</span>
+                <span class="tagline">Cocktails &amp; Spirits</span>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div class="divider">Connexion</div>
+            <div class="login-error" id="login-error"></div>
+            <div class="form-group">
+                <label>Prénom</label>
+                <input type="text" id="login-firstname" placeholder="Jean" />
+            </div>
+            <div class="form-group">
+                <label>Nom</label>
+                <input type="text" id="login-lastname" placeholder="Dupont" />
+            </div>
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <button class="btn-gold" onclick="doLogin()">Entrer</button>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ APP ═══════════════ -->
+    <div id="app">
+
+        <nav id="topnav">
+            <div class="nav-logo">Le <span>Zest</span></div>
+            <div class="nav-right">
+                <span class="nav-user">Bonjour, <strong id="nav-username"></strong></span>
+                <button class="cart-btn" onclick="showView('cart')">
+        🍹 <span class="cart-count" id="cart-badge">0</span>
+      </button>
+                <button class="logout-btn" onclick="doLogout()">Déconnexion</button>
+            </div>
+        </nav>
+
+        <div id="app-body">
+
+            <nav id="sidebar">
+                <span class="sidebar-section">Commander</span>
+                <button class="nav-btn" id="btn-menu" onclick="showView('menu')">
+        <span class="nav-icon">🍸</span> Menu
+      </button>
+                <button class="nav-btn" id="btn-cart" onclick="showView('cart')">
+        <span class="nav-icon">🛒</span> Panier
+      </button>
+                <span class="sidebar-section">Gestion</span>
+                <button class="nav-btn" id="btn-inventory" onclick="showView('inventory')">
+        <span class="nav-icon">📦</span> Inventaire
+      </button>
+                <button class="nav-btn" id="btn-history-user" onclick="showView('history-user')">
+        <span class="nav-icon">📋</span> Mon historique
+      </button>
+                <button class="nav-btn" id="btn-history-all" onclick="showView('history-all')">
+        <span class="nav-icon">📊</span> Historique général
+      </button>
+            </nav>
+
+            <main id="main-content">
+
+                <!-- MENU -->
+                <div id="view-menu" class="view">
+                    <div class="view-menu-inner">
+                        <div class="view-header">
+                            <div class="view-title">Notre Carte</div>
+                            <div class="view-subtitle">Cocktails artisanaux — sélection du barman</div>
+                        </div>
+                        <div class="menu-grid" id="menu-grid"></div>
+                    </div>
+                </div>
+
+                <!-- CART -->
+                <div id="view-cart" class="view">
+                    <div class="view-inner">
+                        <div class="view-header">
+                            <div class="view-title">Votre Panier</div>
+                            <div class="view-subtitle">Vérifiez votre commande avant validation</div>
+                        </div>
+                        <div id="cart-content"></div>
+                    </div>
+                </div>
+
+                <!-- INVENTORY -->
+                <div id="view-inventory" class="view">
+                    <div class="view-inner">
+                        <div class="view-header">
+                            <div class="view-title">Inventaire des Stocks</div>
+                            <div class="view-subtitle">Stock en temps réel</div>
+                        </div>
+                        <div class="inv-grid" id="inv-grid"></div>
+                    </div>
+                </div>
+
+                <!-- HISTORY USER -->
+                <div id="view-history-user" class="view">
+                    <div class="view-inner">
+                        <div class="view-header">
+                            <div class="view-title">Mon Historique</div>
+                            <div class="view-subtitle">Toutes vos commandes passées</div>
+                        </div>
+                        <div class="stats-row" id="user-stats"></div>
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Cocktail</th>
+                                    <th>Qté</th>
+                                    <th>Prix</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-hist-body"></tbody>
+                        </table>
+                        <div id="user-hist-empty" class="empty-state" style="display:none">
+                            <span class="empty-icon">📋</span>Aucune commande pour l'instant.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HISTORY ALL -->
+                <div id="view-history-all" class="view">
+                    <div class="view-inner">
+                        <div class="view-header">
+                            <div class="view-title">Historique Général</div>
+                            <div class="view-subtitle">Toutes les commandes de tous les clients</div>
+                        </div>
+                        <div class="stats-row" id="all-stats"></div>
+                        <div class="history-filters">
+                            <select class="filter-select" id="filter-user" onchange="renderAllHistory()">
+              <option value="">Tous les clients</option>
+            </select>
+                            <input class="filter-input" type="text" id="filter-cocktail" placeholder="🔍 Rechercher un cocktail…" oninput="renderAllHistory()" />
+                        </div>
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th>Cocktail</th>
+                                    <th>Qté</th>
+                                    <th>Prix</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-hist-body"></tbody>
+                        </table>
+                        <div id="all-hist-empty" class="empty-state" style="display:none">
+                            <span class="empty-icon">📋</span>Aucune commande trouvée.
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <h3>Confirmer la commande</h3>
+            <p id="modal-body"></p>
+            <div class="modal-actions">
+                <button class="btn-outline" onclick="closeModal()">Annuler</button>
+                <button class="btn-gold" style="width:auto;padding:.55rem 1.4rem;" onclick="confirmCheckout()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <span id="toast-icon"></span>
+        <span class="toast-msg" id="toast-msg"></span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
